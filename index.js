@@ -110,7 +110,10 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
         await new Promise((resolve) => {
             fs.createReadStream(filePath)
                 .pipe(csv())
-                .on('data', (row) => { if (row.Phone) phoneNumbers.push(row.Phone.trim()); })
+                .on('data', (row) => { 
+    let phone = row.Phone || row['Phone Number'] || row.Mobile || row.mobile || row.phone; 
+    if (phone) phoneNumbers.push(phone.trim()); 
+})
                 .on('end', resolve);
         });
     } else if (originalName.endsWith('.vcf')) {
