@@ -1,21 +1,16 @@
 {
   "name": "shivaji-sena-app",
   "version": "1.0.0",
-  "description": "Shivaji Sena Team Work",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "github:WhiskeySockets/Baileys#fix/abprops-abt-fetch",
+    "@whiskeysockets/baileys": "7.0.0-rc.13",
     "csv-parser": "^3.0.0",
     "express": "^4.19.2",
-    "fs": "^0.0.1-security",
-    "install": "^0.13.0",
-    "multer": "^2.5.0",
+    "multer": "^1.4.5-lts.1",
     "pino": "^8.19.0",
-    "qrcode": "^1.5.3",
-    "qrcode-terminal": "^0.12.0",
-    "vcf": "^2.1.0"
+    "qrcode": "^1.5.3"
   }
 }
