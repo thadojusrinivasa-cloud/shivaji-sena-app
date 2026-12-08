@@ -25,13 +25,8 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
-                - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
           java-version: '21'
 
-      # ⚠️ ఇక్కడ మనం Android ప్లాట్‌ఫారమ్ ని ఆటోమేటిక్ గా యాడ్ చేస్తున్నాం
       - name: Add Android Platform
         run: npx cap add android
 
