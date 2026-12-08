@@ -1,0 +1,21 @@
+{
+  "name": "shivaji-sena-app",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "build": "esbuild www/app.js --bundle --platform=browser --format=iife --outfile=www/app.bundle.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/contacts": "^2.0.0",
+    "@capacitor/core": "^9.1.1",
+    "@whiskeysockets/baileys": "^7.1.1",
+    "csv-parser": "^3.0.0",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "pino": "^8.19.0",
+    "qrcode": "^1.5.3"
+  }
+}
