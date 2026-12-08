@@ -3,8 +3,8 @@ const pino = require('pino');
 const express = require('express');
 const fs = require('fs');
 const csv = require('csv-parser');
-const multer = require('multer'); // ఫైల్ అప్‌లోడ్ కోసం
-const path = require('path');
+const multer = require('multer');
+const QRCode = require('qrcode');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -16,7 +16,7 @@ let currentQR = null;
 let isConnected = false;
 let globalSock = null;
 
-// HTML పేజీ డిజైన్
+// HTML పేజీ డిజైన్ (UI)
 app.get('/', (req, res) => {
     let html = `<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Shivaji Sena Backend</title>
     <style>body { font-family: sans-serif; text-align: center; padding: 30px; background-color: #f4f4f9; } 
@@ -56,8 +56,8 @@ app.post('/upload', upload.single('file'), async (req, res) => {
     await processContactsAndCreateGroup(globalSock, req.file.path, req.file.originalname);
 });
 
-// వెబ్ సర్వర్ స్టార్ట్ చేయడం
-app.listen(port, () => {
+// వెబ్ సర్వర్ స్టార్ట్ చేయడం (Render కోసం '0.0.0.0' తప్పనిసరి)
+app.listen(port, '0.0.0.0', () => {
     console.log(`✅ Server running on port ${port}`);
 });
 
@@ -78,7 +78,6 @@ async function startWhatsApp() {
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {
-            const QRCode = require('qrcode');
             currentQR = await QRCode.toDataURL(qr);
             console.log('\n✅ QR Code Generated!\n');
         }
@@ -94,6 +93,7 @@ async function startWhatsApp() {
             currentQR = null;
             const statusCode = lastDisconnect?.error?.output?.statusCode;
             if (statusCode !== DisconnectReason.loggedOut) {
+                console.log("Connection closed. Reconnecting...");
                 startWhatsApp(); 
             }
         }
@@ -111,9 +111,10 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
             fs.createReadStream(filePath)
                 .pipe(csv())
                 .on('data', (row) => { 
-    let phone = row.Phone || row['Phone Number'] || row.Mobile || row.mobile || row.phone; 
-    if (phone) phoneNumbers.push(phone.trim()); 
-})
+                    // Phone, Phone Number, Mobile అని ఏ పేరుతో ఉన్నా తీసుకుంటుంది
+                    let phone = row.Phone || row['Phone Number'] || row.Mobile || row.mobile || row.phone; 
+                    if (phone) phoneNumbers.push(phone.trim()); 
+                })
                 .on('end', resolve);
         });
     } else if (originalName.endsWith('.vcf')) {
@@ -138,11 +139,12 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
 
     if (formattedNumbers.length === 0) {
         console.log("❌ No valid numbers found in file.");
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
         return;
     }
 
     try {
-        console.log("⏳ Creating Group...");
+        console.log(`⏳ Creating Group with ${formattedNumbers.length} numbers...`);
         const group = await sock.groupCreate("RS Sena - Bulk Add", [formattedNumbers[0]]);
         console.log(`✅ Group Created: ${group.subject}`);
         
@@ -152,18 +154,22 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
                 await sock.groupParticipantsUpdate(group.id, [formattedNumbers[i]], 'add');
                 console.log(`✅ Added successfully.`);
             } catch (err) {
-                console.log(`❌ Failed to add (Privacy/Error).`);
+                // ఒకవేళ ప్రైవేసీ సెట్టింగ్స్ వల్ల యాడ్ అవ్వకపోయినా యాప్ ఆగిపోదు
+                console.log(`❌ Failed to add (Privacy/Error): ${formattedNumbers[i]}`);
             }
+            
             // యాంటీ-బాన్ కోసం 15-45 సెకన్ల ర్యాండమ్ డీలే
             const waitTime = Math.floor(Math.random() * (45000 - 15000 + 1) + 15000);
             console.log(`⏳ Waiting ${Math.round(waitTime/1000)}s...`);
             await new Promise(r => setTimeout(r, waitTime)); 
         }
         console.log("🎉 All tasks completed!");
-    } catch (err) { console.log("❌ Error:", err); }
+    } catch (err) { 
+        console.log("❌ Error in group creation:", err.message); 
+    }
     
     // పని అయ్యాక అప్‌లోడ్ చేసిన టెంప్ ఫైల్ ని డిలీట్ చేయడం
-    fs.unlinkSync(filePath);
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
 }
 
 startWhatsApp();
