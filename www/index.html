@@ -7,7 +7,10 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- టాప్ హెడర్ -->
+
+    <!-- ========================================== -->
+    <!-- మెయిన్ డాష్‌బోర్డ్ స్క్రీన్ -->
+    <!-- ========================================== -->
     <div class="header">
         <div class="logo">
             <span class="logo-icon">🚩</span> Shivaji Sena
@@ -30,7 +33,7 @@
         <!-- గ్రిడ్ లేఅవుట్ (బాక్సులు) -->
         <div class="grid-container">
             
-            <!-- Add Members / Create Group బాక్స్ -->
+            <!-- Add Members బాక్స్ -->
             <div class="action-card" onclick="openAddMembers()">
                 <div class="icon-box icon-green">👥</div>
                 <h4>Add Members</h4>
@@ -44,14 +47,14 @@
                 <p>Save numbers to CSV/VCF</p>
             </div>
 
-            <!-- Contacts బాక్స్ (Placeholder) -->
+            <!-- Contacts బాక్స్ (భవిష్యత్తు కోసం) -->
             <div class="action-card" onclick="alert('Coming soon!')">
                 <div class="icon-box icon-purple">📇</div>
                 <h4>Contacts</h4>
                 <p>Import & manage contacts</p>
             </div>
 
-            <!-- Templates బాక్స్ (Placeholder) -->
+            <!-- Templates బాక్స్ (భవిష్యత్తు కోసం) -->
             <div class="action-card" onclick="alert('Coming soon!')">
                 <div class="icon-box icon-yellow">📝</div>
                 <h4>Templates</h4>
@@ -61,21 +64,24 @@
         </div>
     </div>
 
-    <!-- పాప్-అప్ స్క్రీన్స్ (Hidden by default) -->
-    
-    <!-- Add Members Screen -->
+    <!-- ========================================== -->
+    <!-- Add Members స్క్రీన్ (పాప్-అప్ లాగా) -->
+    <!-- ========================================== -->
     <div id="screen-add-members" class="full-screen" style="display:none;">
         <div class="screen-header">
             <button class="back-btn" onclick="goBack()">⬅</button>
             <h3>Add Members</h3>
         </div>
         <div class="screen-content">
+            
+            <!-- కాంటాక్ట్స్ లోడ్ చేసే కార్డ్ -->
             <div class="card" id="contact-upload-card">
                 <h3>Manage Phone Contacts</h3>
                 <p style="font-size:14px; color:#666; margin-bottom:15px;">Click below to load contacts from your phone.</p>
                 <button id="loadContactsBtn" class="btn btn-blue">📱 Load Phone Contacts</button>
             </div>
 
+            <!-- కాంటాక్ట్స్ లిస్ట్ చూపించే కార్డ్ -->
             <div class="card" id="contact-list-card" style="display:none;">
                 <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search name or number..." onkeyup="filterContacts()" />
                 
@@ -91,21 +97,27 @@
                     <button class="btn btn-green" onclick="createGroupFromSelected()">Create Group</button>
                 </div>
             </div>
+
         </div>
     </div>
 
-    <!-- Extractor Screen -->
+    <!-- ========================================== -->
+    <!-- Group Extractor స్క్రీన్ (పాప్-అప్ లాగా) -->
+    <!-- ========================================== -->
     <div id="screen-extractor" class="full-screen" style="display:none;">
         <div class="screen-header">
             <button class="back-btn" onclick="goBack()">⬅</button>
             <h3>Group Extractor</h3>
         </div>
         <div class="screen-content">
+            
+            <!-- గ్రూప్స్ లిస్ట్ చూపించే కార్డ్ -->
             <div class="card" id="extract-group-list-card">
                 <button class="btn btn-blue" onclick="loadGroups()" style="margin-bottom:15px;">🔄 Load My Groups</button>
                 <div id="groups-list">Click load to see groups...</div>
             </div>
 
+            <!-- ఎక్స్‌ట్రాక్ట్ చేసిన కాంటాక్ట్స్ చూపించే కార్డ్ -->
             <div class="card" id="extract-contact-list-card" style="display:none;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                     <h3 id="selected-group-name">Contacts</h3>
@@ -121,9 +133,11 @@
                     <button class="btn" onclick="shareViaWhatsApp()" style="grid-column: span 2; background:#25D366;">Share WhatsApp</button>
                 </div>
             </div>
+
         </div>
     </div>
 
+    <!-- JavaScript ఫైల్ లింక్ -->
     <script src="app.js"></script>
 </body>
 </html>
