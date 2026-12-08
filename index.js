@@ -9,38 +9,87 @@ const QRCode = require('qrcode');
 const app = express();
 const port = process.env.PORT || 3000;
 
-// ఫైల్ అప్‌లోడ్ సెటప్
 const upload = multer({ dest: 'uploads/' });
 
 let currentQR = null;
 let isConnected = false;
 let globalSock = null;
 
-// HTML పేజీ డిజైన్ (UI)
+// 🎨 యాప్ లాంటి UI డిజైన్ (Mobile Friendly)
 app.get('/', (req, res) => {
-    let html = `<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Shivaji Sena Backend</title>
-    <style>body { font-family: sans-serif; text-align: center; padding: 30px; background-color: #f4f4f9; } 
-    h1 { color: #FF9933; } .box { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; width: 90%; max-width: 400px; } 
-    input[type="file"] { margin: 15px 0; } .btn { background-color: #FF9933; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }</style></head><body>`;
+    let html = `
+    <!DOCTYPE html>
+    <html lang="te">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <title>Shivaji Sena Team Work</title>
+        <style>
+            * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+            body { margin: 0; padding: 0; background-color: #f0f2f5; color: #333; }
+            .header { background-color: #FF9933; color: white; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100; }
+            .container { padding: 15px; max-width: 500px; margin: auto; }
+            .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+            .status-connected { color: #28a745; font-weight: bold; text-align: center; margin-bottom: 15px; font-size: 18px; }
+            .form-group { margin-bottom: 15px; }
+            label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+            input[type="text"], input[type="file"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; background: #f9f9f9; }
+            .btn { width: 100%; background-color: #FF9933; color: white; padding: 15px; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+            .btn:active { background-color: #e68a2e; }
+            .qr-box { text-align: center; }
+            .qr-box img { width: 250px; height: 250px; border-radius: 10px; border: 2px solid #FF9933; }
+            .info-text { font-size: 14px; color: #666; text-align: center; margin-top: 10px; }
+        </style>
+    </head>
+    <body>
+        <div class="header">🚩 రాష్ట్రీయ శివాజీ సేన</div>
+        <div class="container">
+    `;
     
     if (!isConnected) {
         if (currentQR) {
-            html += `<div class="box"><h1>📱 Scan QR Code</h1><p>Open WhatsApp > Linked Devices > Link a Device</p>
-                     <img src="${currentQR}" style="width:250px; height:250px;" alt="QR Code" /></div>`;
+            html += `
+            <div class="card qr-box">
+                <h2>📱 WhatsApp Connect</h2>
+                <p>Open WhatsApp > Linked Devices > Link a Device</p>
+                <img src="${currentQR}" alt="QR Code" />
+                <p class="info-text">QR కోడ్ స్కాన్ చేయండి</p>
+            </div>`;
         } else {
-            html += `<div class="box"><h1>⏳ Connecting...</h1><p>Please wait while we generate the QR code.</p><meta http-equiv="refresh" content="3"></div>`;
+            html += `
+            <div class="card qr-box">
+                <h2>⏳ Connecting...</h2>
+                <p>Please wait while we generate the QR code.</p>
+                <meta http-equiv="refresh" content="3">
+            </div>`;
         }
     } else {
-        // కనెక్ట్ అయ్యాక కనిపించే స్క్రీన్
-        html += `<div class="box"><h1>✅ WhatsApp Connected!</h1>
-                 <p>Upload your CSV or VCF file to create a group and add members.</p>
-                 <form action="/upload" method="POST" enctype="multipart/form-data">
-                    <input type="file" name="file" accept=".csv, .vcf" required /><br>
-                    <button type="submit" class="btn">Upload & Create Group</button>
-                 </form></div>`;
+        // కనెక్ట్ అయ్యాక కనిపించే మొబైల్ యాప్ డాష్‌బోర్డ్
+        html += `
+            <div class="card">
+                <div class="status-connected">✅ WhatsApp Connected</div>
+                <form action="/upload" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>1. గ్రూప్ పేరు ఇవ్వండి:</label>
+                        <input type="text" name="groupName" placeholder="ఉదా: శివాజీ సేన 1" required />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>2. ఫైల్ అప్‌లోడ్ చేయండి (CSV / VCF):</label>
+                        <input type="file" name="file" accept=".csv, .vcf" required />
+                    </div>
+
+                    <button type="submit" class="btn">🚀 గ్రూప్ క్రియేట్ చేయి</button>
+                </form>
+                <p class="info-text">ఫైల్ అప్‌లోడ్ చేసిన వెంటనే, బ్యాక్‌గ్రౌండ్ లో నంబర్లు యాడ్ అవుతాయి.</p>
+            </div>
+        `;
     }
     
-    html += `</body></html>`;
+    html += `
+        </div>
+    </body>
+    </html>`;
     res.send(html);
 });
 
@@ -50,13 +99,21 @@ app.post('/upload', upload.single('file'), async (req, res) => {
         return res.send('<h2>❌ No file uploaded.</h2><a href="/">Go Back</a>');
     }
 
-    res.send('<h2>⏳ File uploaded successfully! Processing group creation...</h2><p>You can close this window. Check your WhatsApp.</p><a href="/">Go Back</a>');
+    const customGroupName = req.body.groupName || "RS Sena - Bulk Add";
+
+    res.send(`
+        <div style="font-family: sans-serif; text-align: center; padding: 50px;">
+            <h2 style="color: #FF9933;">⏳ ప్రాసెస్ అవుతోంది...</h2>
+            <p>Group: <b>${customGroupName}</b></p>
+            <p>దయచేసి ఈ విండోని క్లోజ్ చేయండి. మీ వాట్సాప్ లో గ్రూప్ క్రియేట్ అవుతుంది.</p>
+            <a href="/" style="color: #FF9933; font-weight: bold;">వెనుకకు వెళ్ళండి</a>
+        </div>
+    `);
     
     // బ్యాక్‌గ్రౌండ్ లో గ్రూప్ క్రియేషన్ మొదలుపెట్టడం
-    await processContactsAndCreateGroup(globalSock, req.file.path, req.file.originalname);
+    await processContactsAndCreateGroup(globalSock, req.file.path, req.file.originalname, customGroupName);
 });
 
-// వెబ్ సర్వర్ స్టార్ట్ చేయడం (Render కోసం '0.0.0.0' తప్పనిసరి)
 app.listen(port, '0.0.0.0', () => {
     console.log(`✅ Server running on port ${port}`);
 });
@@ -103,7 +160,7 @@ async function startWhatsApp() {
 }
 
 // CSV / VCF ఫైల్స్ చదివి గ్రూప్ క్రియేట్ చేసే ఫంక్షన్
-async function processContactsAndCreateGroup(sock, filePath, originalName) {
+async function processContactsAndCreateGroup(sock, filePath, originalName, groupName) {
     let phoneNumbers = [];
 
     if (originalName.endsWith('.csv')) {
@@ -111,7 +168,6 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
             fs.createReadStream(filePath)
                 .pipe(csv())
                 .on('data', (row) => { 
-                    // Phone, Phone Number, Mobile అని ఏ పేరుతో ఉన్నా తీసుకుంటుంది
                     let phone = row.Phone || row['Phone Number'] || row.Mobile || row.mobile || row.phone; 
                     if (phone) phoneNumbers.push(phone.trim()); 
                 })
@@ -129,7 +185,6 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
         });
     }
 
-    // డూప్లికేట్స్ తీసేయడం మరియు ఫార్మాట్ సరిచేయడం
     phoneNumbers = [...new Set(phoneNumbers)];
     const formattedNumbers = phoneNumbers.map(num => {
         let cleanNum = num.replace(/\D/g, '');
@@ -144,8 +199,9 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
     }
 
     try {
-        console.log(`⏳ Creating Group with ${formattedNumbers.length} numbers...`);
-        const group = await sock.groupCreate("RS Sena - Bulk Add", [formattedNumbers[0]]);
+        console.log(`⏳ Creating Group "${groupName}" with ${formattedNumbers.length} numbers...`);
+        
+        const group = await sock.groupCreate(groupName, [formattedNumbers[0]]);
         console.log(`✅ Group Created: ${group.subject}`);
         
         for (let i = 1; i < formattedNumbers.length; i++) {
@@ -154,11 +210,9 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
                 await sock.groupParticipantsUpdate(group.id, [formattedNumbers[i]], 'add');
                 console.log(`✅ Added successfully.`);
             } catch (err) {
-                // ఒకవేళ ప్రైవేసీ సెట్టింగ్స్ వల్ల యాడ్ అవ్వకపోయినా యాప్ ఆగిపోదు
                 console.log(`❌ Failed to add (Privacy/Error): ${formattedNumbers[i]}`);
             }
             
-            // యాంటీ-బాన్ కోసం 15-45 సెకన్ల ర్యాండమ్ డీలే
             const waitTime = Math.floor(Math.random() * (45000 - 15000 + 1) + 15000);
             console.log(`⏳ Waiting ${Math.round(waitTime/1000)}s...`);
             await new Promise(r => setTimeout(r, waitTime)); 
@@ -168,7 +222,6 @@ async function processContactsAndCreateGroup(sock, filePath, originalName) {
         console.log("❌ Error in group creation:", err.message); 
     }
     
-    // పని అయ్యాక అప్‌లోడ్ చేసిన టెంప్ ఫైల్ ని డిలీట్ చేయడం
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
 }
 
