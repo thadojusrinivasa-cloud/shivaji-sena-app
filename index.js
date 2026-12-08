@@ -3,35 +3,57 @@ const pino = require('pino');
 const express = require('express');
 const fs = require('fs');
 const csv = require('csv-parser');
-const QRCode = require('qrcode'); // QR ఇమేజ్ కోసం
+const multer = require('multer'); // ఫైల్ అప్‌లోడ్ కోసం
+const path = require('path');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+// ఫైల్ అప్‌లోడ్ సెటప్
+const upload = multer({ dest: 'uploads/' });
+
 let currentQR = null;
 let isConnected = false;
+let globalSock = null;
 
-// వెబ్ పేజీ డిజైన్
+// HTML పేజీ డిజైన్
 app.get('/', (req, res) => {
     let html = `<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Shivaji Sena Backend</title>
-    <style>body { font-family: sans-serif; text-align: center; padding: 50px; background-color: #f4f4f9; } 
-    h1 { color: #FF9933; } .box { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; }</style></head><body>`;
+    <style>body { font-family: sans-serif; text-align: center; padding: 30px; background-color: #f4f4f9; } 
+    h1 { color: #FF9933; } .box { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; width: 90%; max-width: 400px; } 
+    input[type="file"] { margin: 15px 0; } .btn { background-color: #FF9933; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }</style></head><body>`;
     
-    if (isConnected) {
-        html += `<div class="box"><h1>✅ WhatsApp Connected!</h1><p>Server is running smoothly in the background.</p></div>`;
-    } else if (currentQR) {
-        // QR ఇమేజ్ ని నేరుగా చూపించడం
-        html += `<div class="box"><h1>📱 Scan QR Code</h1><p>Open WhatsApp > Linked Devices > Link a Device</p>
-                 <img src="${currentQR}" style="width:300px; height:300px;" alt="QR Code" /></div>`;
+    if (!isConnected) {
+        if (currentQR) {
+            html += `<div class="box"><h1>📱 Scan QR Code</h1><p>Open WhatsApp > Linked Devices > Link a Device</p>
+                     <img src="${currentQR}" style="width:250px; height:250px;" alt="QR Code" /></div>`;
+        } else {
+            html += `<div class="box"><h1>⏳ Connecting...</h1><p>Please wait while we generate the QR code.</p><meta http-equiv="refresh" content="3"></div>`;
+        }
     } else {
-        // QR వచ్చే వరకు వెయిట్ చేయమని చెప్పడం
-        html += `<div class="box"><h1>⏳ Connecting...</h1><p>Please wait while we generate the QR code.</p>
-                 <p><small>Refresh this page in 5 seconds if it doesn't load.</small></p>
-                 <meta http-equiv="refresh" content="5"></div>`;
+        // కనెక్ట్ అయ్యాక కనిపించే స్క్రీన్
+        html += `<div class="box"><h1>✅ WhatsApp Connected!</h1>
+                 <p>Upload your CSV or VCF file to create a group and add members.</p>
+                 <form action="/upload" method="POST" enctype="multipart/form-data">
+                    <input type="file" name="file" accept=".csv, .vcf" required /><br>
+                    <button type="submit" class="btn">Upload & Create Group</button>
+                 </form></div>`;
     }
     
     html += `</body></html>`;
     res.send(html);
+});
+
+// ఫైల్ అప్‌లోడ్ మరియు ప్రాసెసింగ్ రూట్
+app.post('/upload', upload.single('file'), async (req, res) => {
+    if (!req.file) {
+        return res.send('<h2>❌ No file uploaded.</h2><a href="/">Go Back</a>');
+    }
+
+    res.send('<h2>⏳ File uploaded successfully! Processing group creation...</h2><p>You can close this window. Check your WhatsApp.</p><a href="/">Go Back</a>');
+    
+    // బ్యాక్‌గ్రౌండ్ లో గ్రూప్ క్రియేషన్ మొదలుపెట్టడం
+    await processContactsAndCreateGroup(globalSock, req.file.path, req.file.originalname);
 });
 
 // వెబ్ సర్వర్ స్టార్ట్ చేయడం
@@ -50,24 +72,21 @@ async function startWhatsApp() {
         logger: pino({ level: 'silent' })
     });
 
+    globalSock = sock;
+
     sock.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {
-            // QR కోడ్ ని Base64 ఇమేజ్ గా మార్చడం
+            const QRCode = require('qrcode');
             currentQR = await QRCode.toDataURL(qr);
-            console.log('\n✅ QR Code Generated! Refresh your browser.\n');
+            console.log('\n✅ QR Code Generated!\n');
         }
 
         if (connection === 'open') {
             isConnected = true;
             currentQR = null;
             console.log('\n✅ WhatsApp Connected Successfully!\n');
-            
-            // గ్రూప్ క్రియేషన్ ప్రాసెస్ మొదలుపెట్టడం (కొంచెం సేపు ఆగి)
-            setTimeout(async () => {
-                await processContactsAndCreateGroup(sock);
-            }, 5000);
         }
 
         if (connection === 'close') {
@@ -75,7 +94,6 @@ async function startWhatsApp() {
             currentQR = null;
             const statusCode = lastDisconnect?.error?.output?.statusCode;
             if (statusCode !== DisconnectReason.loggedOut) {
-                console.log("Connection closed, reconnecting...");
                 startWhatsApp(); 
             }
         }
@@ -84,29 +102,41 @@ async function startWhatsApp() {
     sock.ev.on('creds.update', saveCreds);
 }
 
-async function processContactsAndCreateGroup(sock) {
+// CSV / VCF ఫైల్స్ చదివి గ్రూప్ క్రియేట్ చేసే ఫంక్షన్
+async function processContactsAndCreateGroup(sock, filePath, originalName) {
     let phoneNumbers = [];
-    const fileName = 'contacts.csv';
 
-    if (!fs.existsSync(fileName)) {
-        console.log("❌ contacts.csv not found.");
-        return;
+    if (originalName.endsWith('.csv')) {
+        await new Promise((resolve) => {
+            fs.createReadStream(filePath)
+                .pipe(csv())
+                .on('data', (row) => { if (row.Phone) phoneNumbers.push(row.Phone.trim()); })
+                .on('end', resolve);
+        });
+    } else if (originalName.endsWith('.vcf')) {
+        const vcardData = fs.readFileSync(filePath, 'utf8');
+        const cards = vcardData.split('END:VCARD');
+        cards.forEach(card => {
+            const telMatch = card.match(/TEL.*?:(.*?)(?:\r?\n|$)/);
+            if (telMatch && telMatch[1]) {
+                let number = telMatch[1].replace(/[^0-9]/g, '');
+                if (number.length > 10) phoneNumbers.push(number);
+            }
+        });
     }
 
-    await new Promise((resolve) => {
-        fs.createReadStream(fileName)
-            .pipe(csv())
-            .on('data', (row) => { if (row.Phone) phoneNumbers.push(row.Phone.trim()); })
-            .on('end', resolve);
-    });
-
+    // డూప్లికేట్స్ తీసేయడం మరియు ఫార్మాట్ సరిచేయడం
+    phoneNumbers = [...new Set(phoneNumbers)];
     const formattedNumbers = phoneNumbers.map(num => {
         let cleanNum = num.replace(/\D/g, '');
         if (cleanNum.length === 10) cleanNum = '91' + cleanNum;
         return cleanNum + '@s.whatsapp.net';
     });
 
-    if (formattedNumbers.length === 0) return;
+    if (formattedNumbers.length === 0) {
+        console.log("❌ No valid numbers found in file.");
+        return;
+    }
 
     try {
         console.log("⏳ Creating Group...");
@@ -115,12 +145,22 @@ async function processContactsAndCreateGroup(sock) {
         
         for (let i = 1; i < formattedNumbers.length; i++) {
             console.log(`⏳ Adding: ${formattedNumbers[i]}`);
-            await sock.groupParticipantsUpdate(group.id, [formattedNumbers[i]], 'add');
-            console.log(`✅ Added successfully. Waiting 20 seconds...`);
-            await new Promise(r => setTimeout(r, 20000)); // 20 సెకన్ల గ్యాప్
+            try {
+                await sock.groupParticipantsUpdate(group.id, [formattedNumbers[i]], 'add');
+                console.log(`✅ Added successfully.`);
+            } catch (err) {
+                console.log(`❌ Failed to add (Privacy/Error).`);
+            }
+            // యాంటీ-బాన్ కోసం 15-45 సెకన్ల ర్యాండమ్ డీలే
+            const waitTime = Math.floor(Math.random() * (45000 - 15000 + 1) + 15000);
+            console.log(`⏳ Waiting ${Math.round(waitTime/1000)}s...`);
+            await new Promise(r => setTimeout(r, waitTime)); 
         }
         console.log("🎉 All tasks completed!");
     } catch (err) { console.log("❌ Error:", err); }
+    
+    // పని అయ్యాక అప్‌లోడ్ చేసిన టెంప్ ఫైల్ ని డిలీట్ చేయడం
+    fs.unlinkSync(filePath);
 }
 
 startWhatsApp();

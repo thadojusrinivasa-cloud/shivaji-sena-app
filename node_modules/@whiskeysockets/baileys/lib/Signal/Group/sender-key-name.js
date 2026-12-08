@@ -1,4 +1,3 @@
-import './legacy-crypto.js';
 function isNull(str) {
     return str === null || str === '';
 }
@@ -46,3 +45,4 @@ export class SenderKeyName {
         return hashCode(this.groupId) ^ hashCode(this.sender.toString());
     }
 }
+//# sourceMappingURL=sender-key-name.js.map

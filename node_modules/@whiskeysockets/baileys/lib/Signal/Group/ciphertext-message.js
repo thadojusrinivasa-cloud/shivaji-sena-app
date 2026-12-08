@@ -1,4 +1,3 @@
-import './legacy-crypto.js';
 export class CiphertextMessage {
     constructor() {
         this.UNSUPPORTED_VERSION = 1;
@@ -10,3 +9,4 @@ export class CiphertextMessage {
         this.ENCRYPTED_MESSAGE_OVERHEAD = 53;
     }
 }
+//# sourceMappingURL=ciphertext-message.js.map

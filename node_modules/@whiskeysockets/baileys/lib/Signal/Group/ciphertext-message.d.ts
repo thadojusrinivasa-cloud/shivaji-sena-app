@@ -1,4 +1,3 @@
-import './legacy-crypto.js';
 export declare class CiphertextMessage {
     readonly UNSUPPORTED_VERSION: number;
     readonly CURRENT_VERSION: number;
@@ -8,3 +7,4 @@ export declare class CiphertextMessage {
     readonly SENDERKEY_DISTRIBUTION_TYPE: number;
     readonly ENCRYPTED_MESSAGE_OVERHEAD: number;
 }
+//# sourceMappingURL=ciphertext-message.d.ts.map

@@ -1,4 +1,3 @@
-import './legacy-crypto.js';
 import * as keyhelper from './keyhelper.js';
 import { SenderKeyDistributionMessage } from './sender-key-distribution-message.js';
 import { SenderKeyName } from './sender-key-name.js';
@@ -28,3 +27,4 @@ export class GroupSessionBuilder {
         return new SenderKeyDistributionMessage(state.getKeyId(), state.getSenderChainKey().getIteration(), state.getSenderChainKey().getSeed(), state.getSigningKeyPublic());
     }
 }
+//# sourceMappingURL=group-session-builder.js.map

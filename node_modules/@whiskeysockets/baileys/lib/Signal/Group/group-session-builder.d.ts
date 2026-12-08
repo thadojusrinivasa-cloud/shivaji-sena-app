@@ -1,4 +1,3 @@
-import './legacy-crypto.js';
 import { SenderKeyDistributionMessage } from './sender-key-distribution-message.js';
 import { SenderKeyName } from './sender-key-name.js';
 import { SenderKeyRecord } from './sender-key-record.js';
@@ -13,3 +12,4 @@ export declare class GroupSessionBuilder {
     create(senderKeyName: SenderKeyName): Promise<SenderKeyDistributionMessage>;
 }
 export {};
+//# sourceMappingURL=group-session-builder.d.ts.map

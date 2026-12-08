@@ -1,7 +1,5 @@
-type KeyPairType = {
-    pubKey: Uint8Array;
-    privKey: Uint8Array;
-};
+import { generateKeyPair } from 'libsignal/src/curve.js';
+type KeyPairType = ReturnType<typeof generateKeyPair>;
 export declare function generateSenderKey(): Buffer;
 export declare function generateSenderKeyId(): number;
 export interface SigningKeyPair {
@@ -10,3 +8,4 @@ export interface SigningKeyPair {
 }
 export declare function generateSenderSigningKey(key?: KeyPairType): SigningKeyPair;
 export {};
+//# sourceMappingURL=keyhelper.d.ts.map
