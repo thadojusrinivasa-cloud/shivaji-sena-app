@@ -6,6 +6,10 @@
     "start": "node index.js"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/contacts": "^2.0.0",
+    "@capacitor/core": "^9.1.1",
     "@whiskeysockets/baileys": "^7.1.1",
     "csv-parser": "^3.0.0",
     "express": "^4.19.2",
