@@ -1,8 +1,6 @@
-// డాక్యుమెంట్ పూర్తిగా లోడ్ అయ్యాకే కోడ్ రన్ అయ్యేలా చేస్తున్నాం (ఎర్రర్స్ రాకుండా)
 document.addEventListener('DOMContentLoaded', () => {
-    
     const { Contacts } = Capacitor.Plugins;
-    const BACKEND_URL = "https://shivaji-sena-app.onrender.com"; // ⚠️ మీ లింక్ కరెక్ట్ గా ఉందా చెక్ చేయండి
+    const BACKEND_URL = "https://shivaji-sena-app.onrender.com"; 
 
     let allContacts = [];
     let filteredContacts = [];
@@ -11,44 +9,60 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentGroupName = "";
 
     // ==========================================
-    // 🎨 UI NAVIGATION FUNCTIONS
+    // 🎨 Premium Toast Notification Function
     // ==========================================
+    window.showToast = function(message, type = 'info', duration = 3000) {
+        const container = document.getElementById('toast-container') || createToastContainer();
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        let icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+        toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+        container.appendChild(toast);
 
-    window.openAddMembers = function() {
-        document.getElementById('screen-add-members').style.display = 'flex';
+        setTimeout(() => toast.classList.add('show'), 10);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
     };
 
-    window.openExtractor = function() {
-        document.getElementById('screen-extractor').style.display = 'flex';
-    };
+    function createToastContainer() {
+        const div = document.createElement('div');
+        div.id = 'toast-container';
+        document.body.appendChild(div);
+        return div;
+    }
 
-    window.goBack = function() {
+    // ==========================================
+    // 🎨 UI NAVIGATION
+    // ==========================================
+    window.openAddMembers = () => document.getElementById('screen-add-members').style.display = 'flex';
+    window.openExtractor = () => document.getElementById('screen-extractor').style.display = 'flex';
+    window.goBack = () => {
         document.getElementById('screen-add-members').style.display = 'none';
         document.getElementById('screen-extractor').style.display = 'none';
     };
-
-    window.goBackToGroups = function() {
+    window.goBackToGroups = () => {
         document.getElementById('extract-contact-list-card').style.display = 'none';
         document.getElementById('extract-group-list-card').style.display = 'block';
     };
 
     // ==========================================
-    // 👥 ADD MEMBERS (CREATE GROUP) LOGIC
+    // 👥 ADD MEMBERS (CREATE GROUP)
     // ==========================================
-
     const loadBtn = document.getElementById('loadContactsBtn');
     if (loadBtn) {
         loadBtn.addEventListener('click', async () => {
             try {
-                loadBtn.innerText = "⏳ Loading Contacts...";
-
+                loadBtn.innerHTML = '<span class="spinner"></span> Loading...';
+                
                 let permStatus = await Contacts.checkPermissions();
                 if (permStatus.contacts !== 'granted') {
                     permStatus = await Contacts.requestPermissions();
                 }
 
                 if (permStatus.contacts !== 'granted') {
-                    alert("❌ Permission denied. Please allow contacts access in phone settings.");
+                    showToast("Permission denied. Allow contacts in settings.", "error");
                     loadBtn.innerText = "📱 Load Phone Contacts";
                     return;
                 }
@@ -56,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const result = await Contacts.getContacts({ projection: { name: true, phones: true } });
                 
                 if (!result.contacts || result.contacts.length === 0) {
-                    alert("⚠️ No contacts found in your phone.");
+                    showToast("No contacts found in phone.", "error");
                     loadBtn.innerText = "📱 Load Phone Contacts";
                     return;
                 }
@@ -66,34 +80,29 @@ document.addEventListener('DOMContentLoaded', () => {
                     .map(c => {
                         let rawNum = (c.phones[0].number || c.phones[0].value || "").replace(/\D/g, '');
                         if (rawNum.length === 10) rawNum = '91' + rawNum;
-                        return { 
-                            name: c.name ? (c.name.display || c.name.given) : 'Unknown', 
-                            phone: rawNum 
-                        };
+                        return { name: c.name ? (c.name.display || c.name.given) : 'Unknown', phone: rawNum };
                     }).filter(c => c.phone.length >= 10);
 
                 const uniqueContacts = [];
                 const seenNumbers = new Set();
                 allContacts.forEach(c => {
-                    if (!seenNumbers.has(c.phone)) { 
-                        seenNumbers.add(c.phone); 
-                        uniqueContacts.push(c); 
-                    }
+                    if (!seenNumbers.has(c.phone)) { seenNumbers.add(c.phone); uniqueContacts.push(c); }
                 });
                 allContacts = uniqueContacts;
 
                 document.getElementById('contact-upload-card').style.display = 'none';
                 document.getElementById('contact-list-card').style.display = 'block';
                 filterContacts();
+                showToast(`Loaded ${allContacts.length} unique contacts!`, "success");
                 
             } catch (error) {
-                alert("❌ System Error: " + JSON.stringify(error));
+                showToast("System Error: " + JSON.stringify(error), "error");
                 loadBtn.innerText = "📱 Load Phone Contacts";
             }
         });
     }
 
-    function filterContacts() {
+    window.filterContacts = () => {
         const query = document.getElementById('searchInput').value.toLowerCase();
         filteredContacts = allContacts.filter(c => c.name.toLowerCase().includes(query) || c.phone.includes(query));
         const list = document.getElementById('contacts-list');
@@ -110,30 +119,28 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>`;
         });
         document.getElementById('selected-count').innerText = selectedContacts.size + " Selected";
-    }
+    };
 
-    window.toggleContact = function(phone, isChecked) {
-        if (isChecked) selectedContacts.add(phone); 
-        else selectedContacts.delete(phone);
+    window.toggleContact = (phone, isChecked) => {
+        if (isChecked) selectedContacts.add(phone); else selectedContacts.delete(phone);
         document.getElementById('selected-count').innerText = selectedContacts.size + " Selected";
     };
 
-    window.toggleAll = function() {
+    window.toggleAll = () => {
         const isChecked = document.getElementById('selectAll').checked;
         filteredContacts.forEach(c => {
-            if (isChecked) selectedContacts.add(c.phone); 
-            else selectedContacts.delete(c.phone);
+            if (isChecked) selectedContacts.add(c.phone); else selectedContacts.delete(c.phone);
         });
         filterContacts();
     };
 
-    window.createGroupFromSelected = function() {
+    window.createGroupFromSelected = () => {
         const groupName = document.getElementById('groupNameInput').value;
-        if(!groupName) return alert("దయచేసి గ్రూప్ పేరు ఇవ్వండి.");
-        if(selectedContacts.size === 0) return alert("కనీసం ఒక కాంటాక్ట్ నైనా సెలెక్ట్ చేయండి.");
+        if(!groupName) return showToast("Please enter Group Name.", "error");
+        if(selectedContacts.size === 0) return showToast("Select at least one contact.", "error");
 
         const numbers = Array.from(selectedContacts);
-        document.getElementById('contact-list-card').innerHTML = '<h2 style="text-align:center; color:#FF9933; margin-top:50px;">⏳ Creating Group...</h2><p style="text-align:center; color:#666;">Please wait, waking up server...</p>';
+        document.getElementById('contact-list-card').innerHTML = '<div style="text-align:center; padding:50px;"><div class="spinner" style="border-color:#FF9933; border-top-color:transparent; width:40px; height:40px; margin-bottom:20px;"></div><h3 style="color:#FF9933;">Creating Group...</h3><p>Please wait, waking up server...</p></div>';
         
         fetch(`${BACKEND_URL}/api/ping`).catch(()=>{}).finally(() => {
             fetch(`${BACKEND_URL}/api/create-direct`, {
@@ -141,39 +148,42 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ numbers: numbers, groupName: groupName })
             }).then(res => {
-                if(res.ok) alert("✅ Group creation started! Check WhatsApp in a few seconds.");
-                else alert("❌ Server error.");
-            }).catch(err => alert("❌ Network error: Backend might be sleeping. Please try again."));
+                if(res.ok) {
+                    showToast("Group creation started! Check WhatsApp.", "success", 5000);
+                    setTimeout(() => { goBack(); }, 2000);
+                } else {
+                    showToast("Server error occurred.", "error");
+                }
+            }).catch(err => showToast("Network error. Server might be sleeping.", "error"));
         });
     };
 
     // ==========================================
-    // 📤 GROUP EXTRACTOR LOGIC
+    // 📤 EXTRACTOR
     // ==========================================
-
-    window.loadGroups = async function() {
-        document.getElementById('groups-list').innerHTML = '<p>⏳ Loading groups... (Server may take 50s to wake up)</p>';
+    window.loadGroups = async () => {
+        document.getElementById('groups-list').innerHTML = '<div style="text-align:center; padding:20px;"><div class="spinner" style="border-color:#007bff; border-top-color:transparent; width:30px; height:30px;"></div><p style="margin-top:10px;">Loading groups...</p></div>';
         try {
             const res = await fetch(`${BACKEND_URL}/api/groups`);
             const groups = await res.json();
             const list = document.getElementById('groups-list');
             list.innerHTML = '';
-            if(groups.length === 0) list.innerHTML = '<p>No groups found.</p>';
+            if(groups.length === 0) list.innerHTML = '<p style="text-align:center; color:#777;">No groups found.</p>';
             
             groups.forEach(g => {
-                list.innerHTML += `<div class="group-item" style="padding:12px 10px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+                list.innerHTML += `<div class="group-item" style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center; background:white;">
                     <span style="font-size:15px; font-weight:bold; color:#333;">${g.subject} <br><small style="font-weight:normal; color:#777;">${g.size} members</small></span>
-                    <button onclick="extractGroup('${g.id}', '${g.subject}')" style="background:#28a745; color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:bold;">Extract</button>
+                    <button onclick="extractGroup('${g.id}', '${g.subject}')" style="background:#28a745; color:white; border:none; padding:10px 15px; border-radius:8px; font-weight:bold; box-shadow:0 3px 8px rgba(40,167,69,0.3);">Extract</button>
                 </div>`;
             });
         } catch (e) {
-            document.getElementById('groups-list').innerHTML = '<p style="color:red;">Error loading groups. Backend is waking up. Please try again.</p>';
+            document.getElementById('groups-list').innerHTML = '<p style="text-align:center; color:#dc3545;">Error loading groups. Server waking up. Try again.</p>';
         }
     };
 
-    window.extractGroup = async function(id, name) {
+    window.extractGroup = async (id, name) => {
         currentGroupName = name;
-        document.getElementById('groups-list').innerHTML = '<p>⏳ Extracting contacts...</p>';
+        document.getElementById('groups-list').innerHTML = '<p style="text-align:center; padding:20px;">⏳ Extracting contacts...</p>';
         try {
             const res = await fetch(`${BACKEND_URL}/api/extract/${id}`);
             extractedContacts = await res.json();
@@ -192,15 +202,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </div>`;
             });
+            showToast(`Extracted ${extractedContacts.length} contacts!`, "success");
         } catch (e) {
-            alert("Error extracting group.");
+            showToast("Error extracting group.", "error");
         }
     };
 
-    window.downloadExtracted = function(type) {
+    window.downloadExtracted = (type) => {
         if(extractedContacts.length === 0) return;
-        let content = "";
-        let filename = currentGroupName + "_contacts";
+        let content = "", filename = currentGroupName + "_contacts";
 
         if (type === 'csv') {
             content = "Name,Phone\n" + extractedContacts.map(c => `"${c.name}","+${c.phone}"`).join("\n");
@@ -219,12 +229,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const blob = new Blob([content], { type: 'text/plain' });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
+        a.href = url; a.download = filename; a.click();
+        showToast("File Downloaded successfully!", "success");
     };
 
-    window.shareViaWhatsApp = function() {
+    window.shareViaWhatsApp = () => {
         if(extractedContacts.length === 0) return;
         let text = "*Group:* " + currentGroupName + "\n\n";
         extractedContacts.forEach((c, i) => { text += `${i+1}. ${c.name} - +${c.phone}\n`; });
