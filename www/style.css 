@@ -1,15 +1,52 @@
-* { box-sizing: border-box; font-family: sans-serif; margin: 0; padding: 0; }
-body { background-color: #f0f2f5; color: #333; padding-bottom: 60px; }
-.header { background-color: #FF9933; color: white; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; position: sticky; top: 0; z-index: 100; }
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+body { background-color: #f8f9fa; color: #333; -webkit-tap-highlight-color: transparent; }
+
+/* Header */
+.header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.logo { font-size: 20px; font-weight: bold; color: #1a1a1a; display: flex; align-items: center; gap: 8px; }
+.menu-icon { font-size: 24px; color: #555; cursor: pointer; }
+
 .container { padding: 15px; max-width: 500px; margin: auto; }
-.card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
-.btn { width: 100%; background-color: #FF9933; color: white; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+
+/* Connect Banner */
+.connect-banner { background: linear-gradient(135deg, #146c5f, #239a88); border-radius: 15px; padding: 20px; display: flex; justify-content: space-between; align-items: center; color: white; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(20, 108, 95, 0.3); }
+.banner-text h2 { font-size: 18px; margin-bottom: 5px; }
+.banner-text p { font-size: 12px; opacity: 0.9; }
+.banner-arrow { background: white; color: #146c5f; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+
+.section-title { font-size: 16px; margin-bottom: 15px; color: #333; }
+
+/* Grid Layout (Chatspromo Style) */
+.grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.action-card { background: white; padding: 20px 15px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); cursor: pointer; transition: 0.2s; border: 1px solid #f0f0f0; }
+.action-card:active { transform: scale(0.96); background: #fafafa; }
+.icon-box { width: 45px; height: 45px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 20px; margin-bottom: 15px; }
+.icon-green { background: #e8f5e9; }
+.icon-blue { background: #e3f2fd; }
+.icon-purple { background: #f3e5f5; }
+.icon-yellow { background: #fff8e1; }
+.action-card h4 { font-size: 15px; margin-bottom: 5px; color: #1a1a1a; }
+.action-card p { font-size: 11px; color: #777; line-height: 1.4; }
+
+/* Full Screen Overlays */
+.full-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f8f9fa; z-index: 1000; display: flex; flex-direction: column; }
+.screen-header { display: flex; align-items: center; padding: 15px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.back-btn { background: none; border: none; font-size: 20px; margin-right: 15px; cursor: pointer; }
+.screen-content { padding: 15px; flex-grow: 1; overflow-y: auto; }
+
+/* Common Card & Buttons */
+.card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 15px; }
+.btn { width: 100%; background-color: #FF9933; color: white; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+.btn:active { transform: scale(0.98); }
 .btn-green { background-color: #28a745; }
 .btn-blue { background-color: #007bff; }
-input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-top: 5px; background: #f9f9f9; }
-.contact-row { display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
-.contact-row input { width: 20px; height: 20px; margin-right: 15px; }
+
+.search-box { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; outline: none; }
+.select-all-box { margin-bottom: 10px; padding: 10px; background:#f0f2f5; border-radius:8px; display:flex; justify-content:space-between; align-items:center; }
+.contact-list { max-height: 300px; overflow-y: auto; border: 1px solid #eee; border-radius: 8px; }
+.contact-row { display: flex; align-items: center; padding: 12px 10px; border-bottom: 1px solid #eee; }
+.contact-row input { width: 20px; height: 20px; margin-right: 15px; accent-color: #FF9933; }
 .contact-details { flex-grow: 1; }
-.contact-name { font-weight: bold; font-size: 15px; }
-.contact-phone { color: #666; font-size: 13px; }
-.search-box { width: 100%; padding: 10px; margin-bottom: 10px; border: 2px solid #FF9933; border-radius: 8px; font-size: 16px; }
+.contact-name { font-weight: bold; font-size: 15px; color: #222; }
+.contact-phone { color: #666; font-size: 13px; margin-top: 2px; }
+.action-buttons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
