@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="te"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><meta name="theme-color" content="#14243b"><title>కార్యకర్తల మేనేజర్</title></head>
+<body>
+<header><div class="flag">🚩</div><div><strong>కార్యకర్తల మేనేజర్</strong><small>రాష్ట్రీయ శివాజీ సేన · దేశం కోసం – ధర్మం కోసం</small></div></header>
+<nav><button data-tab="contacts" class="active">కాంటాక్ట్స్</button><button data-tab="groups">గ్రూపులు</button><button data-tab="duplicates">డూప్లికేట్స్</button></nav>
+<main>
+<div id="status" class="status" hidden></div>
+<section id="panel-contacts" class="panel">
+ <div class="card"><h2>ఫోన్‌బుక్ నుంచి చేర్చండి</h2><p class="muted">మీ అనుమతితో ఫోన్‌లోని నంబర్లను చదివి యాప్‌లో సేవ్ చేస్తుంది.</p><button id="loadPhone" class="primary">📱 Phone Book నుంచి Contacts తెచ్చు</button><p id="phoneCount" class="muted"></p><input id="phoneSearch" placeholder="పేరు లేదా నంబర్ వెతకండి"><label class="inline"><input id="phoneAll" type="checkbox"> అన్నీ ఎంపిక చేయి</label><div id="phoneSelected" class="muted"></div><div id="phoneList" class="list"></div><button id="addSelected" class="success">ఎంపిక చేసినవి యాప్‌లో చేర్చు</button></div>
+ <div class="card"><h2>Contacts నిర్వహణ</h2><p id="contactCount" class="muted"></p><input id="contactSearch" placeholder="పేరు / మొబైల్ నంబర్ వెతకండి"><div class="two"><select id="filterDistrict"><option value="">అన్ని జిల్లాలు</option></select><select id="filterGroup"><option value="">అన్ని గ్రూపులు</option></select></div><div class="two"><button id="selectVisible" class="secondary">కనిపిస్తున్నవి Select</button><button id="clearSelection" class="secondary">Selection Clear</button></div><div id="contactList" class="list"></div></div>
+ <div class="card"><h2>Bulk Import / Export</h2><label class="file-label">CSV లేదా VCF ఫైల్ Import <input id="importFile" type="file" accept=".csv,.vcf,text/csv,text/vcard"></label><div class="two"><button id="exportCSV" class="secondary">CSV Export</button><button id="exportVCF" class="secondary">VCF Export</button></div><button id="exportSerial" class="secondary">Serial Numberతో VCF Export</button><button id="shareWhatsApp" class="whatsapp">WhatsApp ద్వారా Share</button><p class="muted">Export చేసిన VCF ఫైల్‌ను తెరిచి ఫోన్‌బుక్‌లో Contacts సేవ్ చేసుకోవచ్చు.</p></div>
+ <div class="card"><h2>జిల్లా / గ్రూప్ కేటాయింపు</h2><input id="districtName" placeholder="జిల్లా పేరు (ఉదా: నల్గొండ)"><button id="assignDistrict" class="secondary">ఎంపిక చేసినవాటికి జిల్లా కేటాయించు</button><input id="newGroup" placeholder="కొత్త గ్రూప్ పేరు (ఉదా: నల్గొండ కార్యకర్తలు)"><button id="makeGroup" class="success">ఎంపిక చేసినవాటితో యాప్ గ్రూప్ సృష్టించు</button><p class="muted">ఇవి యాప్‌లోని స్థానిక వర్గీకరణలు. WhatsApp Groupను ఆటోమేటిక్‌గా సృష్టించవు.</p></div>
+ <div class="card"><button id="reload" class="secondary">డేటా Refresh</button><button id="clearAll" class="danger">యాప్ Contacts తొలగించు</button></div>
+</section>
+<section id="panel-groups" class="panel" hidden><div class="card"><h2>మీ గ్రూపులు</h2><p class="muted">జిల్లా / కార్యాచరణ ఆధారంగా వర్గీకరించిన Contacts.</p><div id="groupsList"></div></div></section>
+<section id="panel-duplicates" class="panel" hidden><div class="card"><h2>డూప్లికేట్ నంబర్లు</h2><p id="duplicateCount" class="muted"></p><div id="duplicateList"></div></div></section>
+</main><footer>డేటా ఈ ఫోన్‌లోనే సేవ్ అవుతుంది. బ్యాకప్ కోసం CSV / VCF Export చేయండి.</footer><script type="module" src="/src/main.js"></script></body></html>
