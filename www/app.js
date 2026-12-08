@@ -240,4 +240,62 @@ document.addEventListener('DOMContentLoaded', () => {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     };
 
-});
+});// 📁 Chat Export (.txt) ఫైల్ నుండి కాంటాక్ట్స్ తీసే ఫంక్షన్
+window.handleChatExport = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const text = e.target.result;
+        let foundNumbers = new Set();
+
+        // WhatsApp చాట్ ఎక్స్‌పోర్ట్ లో నంబర్లు ఎలా ఉంటాయో గుర్తించే Regex
+        // ఉదా: +91 98765 43210 లేదా 9876543210
+        const phoneRegex = /(?:\+?91[\-\s]?)?[6-9]\d{9}/g;
+        const matches = text.match(phoneRegex);
+
+        if (!matches || matches.length === 0) {
+            return showToast("No valid phone numbers found in this chat file.", "error");
+        }
+
+        let parsedContacts = [];
+        matches.forEach(num => {
+            let cleanNum = num.replace(/\D/g, '');
+            if (cleanNum.length === 10) cleanNum = '91' + cleanNum;
+            if (cleanNum.length === 12) {
+                foundNumbers.add(cleanNum);
+                // ఫైల్ లో పేరు తీసుకోవడం కష్టం, కాబట్టి Extracted_1, Extracted_2 అని పెడతాం
+                parsedContacts.push({ name: `Extracted_${parsedContacts.length + 1}`, phone: cleanNum });
+            }
+        });
+
+        if (parsedContacts.length > 0) {
+            // డూప్లికేట్స్ తీసేయడం
+            const unique = [];
+            const seen = new Set();
+            parsedContacts.forEach(c => {
+                if (!seen.has(c.phone)) { seen.add(c.phone); unique.push(c); }
+            });
+
+            extractedContacts = unique;
+            
+            document.getElementById('selected-group-name').innerText = "Imported from File";
+            document.getElementById('extract-group-list-card').style.display = 'none';
+            document.getElementById('extract-contact-list-card').style.display = 'block';
+            
+            const clist = document.getElementById('extract-contacts-list');
+            clist.innerHTML = '';
+            extractedContacts.forEach((c) => {
+                clist.innerHTML += `<div class="contact-row">
+                    <div class="contact-details">
+                        <div class="contact-name">${c.name}</div>
+                        <div class="contact-phone">+${c.phone}</div>
+                    </div>
+                </div>`;
+            });
+            showToast(`Extracted ${extractedContacts.length} unique numbers from file!`, "success");
+        }
+    };
+    reader.readAsText(file);
+};

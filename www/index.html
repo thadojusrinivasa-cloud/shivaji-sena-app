@@ -113,9 +113,15 @@
             
             <!-- గ్రూప్స్ లిస్ట్ చూపించే కార్డ్ -->
             <div class="card" id="extract-group-list-card">
-                <button class="btn btn-blue" onclick="loadGroups()" style="margin-bottom:15px;">🔄 Load My Groups</button>
-                <div id="groups-list">Click load to see groups...</div>
-            </div>
+    <button class="btn btn-blue" onclick="loadGroups()" style="margin-bottom:15px;">🔄 Load Groups via API</button>
+    
+    <!-- 📁 కొత్తగా యాడ్ చేసిన టెక్స్ట్ ఫైల్ అప్‌లోడ్ -->
+    <div style="text-align:center; margin:15px 0; color:#999;">- OR -</div>
+    <input type="file" id="chatExportInput" accept=".txt" style="display:none;" onchange="handleChatExport(event)">
+    <button class="btn btn-green" onclick="document.getElementById('chatExportInput').click()">📁 Upload Chat Export (.txt)</button>
+    
+    <div id="groups-list" style="margin-top:15px;">Click load to see groups...</div>
+</div>
 
             <!-- ఎక్స్‌ట్రాక్ట్ చేసిన కాంటాక్ట్స్ చూపించే కార్డ్ -->
             <div class="card" id="extract-contact-list-card" style="display:none;">
