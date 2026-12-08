@@ -1,0 +1,19 @@
+{
+  "name": "shivaji-sena-app",
+  "version": "1.0.0",
+  "description": "Shivaji Sena Team Work",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.6.0",
+    "csv-parser": "^3.0.0",
+    "express": "^4.19.2",
+    "fs": "^0.0.1-security",
+    "pino": "^8.19.0",
+    "qrcode": "^1.5.3",
+    "qrcode-terminal": "^0.12.0",
+    "vcf": "^2.1.0"
+  }
+}
