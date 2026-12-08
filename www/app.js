@@ -104,7 +104,7 @@ function createGroupFromSelected() {
     alert(`Creating group "${groupName}" with ${numbers.length} contacts!`);
     
     // మన బ్యాకెండ్ URL ఇక్కడ ఇవ్వాలి
-    const backendURL = "https://shivaji-sena-app.onrender.com/api/create-direct"; // ⚠️ మీ రెండర్ లింక్ ఇక్కడ పెట్టండి
+    const backendURL = const backendURL = "https://shivaji-sena-app.onrender.com/api/create-direct"; ⚠️ మీ రెండర్ లింక్ ఇక్కడ పెట్టండి
     
     fetch(backendURL, {
         method: 'POST',
