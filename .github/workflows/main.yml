@@ -30,6 +30,11 @@ jobs:
       - name: Add Android Platform
         run: npx cap add android
 
+      # ⚠️ ఇక్కడ మనం పర్మిషన్ ని ఫోర్స్ గా యాడ్ చేస్తున్నాం (ఇది చాలా ముఖ్యం)
+      - name: Inject Contacts Permission
+        run: |
+          sed -i 's/<application/<uses-permission android:name="android.permission.READ_CONTACTS" \/>\n    <uses-permission android:name="android.permission.WRITE_CONTACTS" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
+
       - name: Sync Capacitor
         run: npx cap sync android
 
