@@ -10,17 +10,17 @@
     <div class="header">🚩 రాష్ట్రీయ శివాజీ సేన</div>
     
     <div class="container" id="main-content">
-        <div id="tab-contacts" class="tab-content">
+        <!-- CREATE TAB -->
+        <div id="tab-create" class="tab-content">
             <div class="card" id="contact-upload-card">
                 <h3>Manage Phone Contacts</h3>
                 <p style="font-size:13px; color:#666; margin-bottom:10px;">Click below to load contacts from your phone.</p>
-                <!-- ఇక్కడ మనం నేటివ్ ఫోన్ బుక్ ఓపెన్ అయ్యేలా చేస్తాము -->
                 <button id="loadContactsBtn" class="btn btn-blue">📱 Load Phone Contacts</button>
             </div>
 
             <div class="card" id="contact-list-card" style="display:none;">
                 <h3>Select Contacts</h3>
-                <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search by name or prefix..." onkeyup="filterContacts()" />
+                <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search name..." onkeyup="filterContacts()" />
                 
                 <div style="margin-bottom: 10px; padding: 10px; background:#f0f2f5; border-radius:5px; display:flex; justify-content:space-between;">
                     <label><input type="checkbox" id="selectAll" onchange="toggleAll()"> Select All (Filtered)</label>
@@ -35,6 +35,37 @@
                 </div>
             </div>
         </div>
+
+        <!-- EXTRACT TAB -->
+        <div id="tab-extract" class="tab-content" style="display:none;">
+            <div class="card" id="extract-group-list-card">
+                <h3>Select Group to Extract</h3>
+                <button class="btn btn-blue" onclick="loadGroups()" style="margin-bottom:15px;">🔄 Load My Groups</button>
+                <div id="groups-list">Click load to see groups...</div>
+            </div>
+
+            <div class="card" id="extract-contact-list-card" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h3 id="selected-group-name">Contacts</h3>
+                    <button onclick="goBackToGroups()" style="background:none; border:none; color:#007bff; font-weight:bold;">⬅ Back</button>
+                </div>
+                
+                <div id="extract-contacts-list" style="max-height: 300px; overflow-y: auto; border: 1px solid #eee; border-radius: 5px;"></div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
+                    <button class="btn btn-blue" onclick="downloadExtracted('csv')">Save as CSV</button>
+                    <button class="btn btn-green" onclick="downloadExtracted('vcf')">Save as VCF</button>
+                    <button class="btn" onclick="downloadExtracted('serial_vcf')" style="grid-column: span 2;">Save with Serial No</button>
+                    <button class="btn" onclick="shareViaWhatsApp()" style="grid-column: span 2; background:#25D366;">Share via WhatsApp</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('create', this)">➕ Create</div>
+        <div class="nav-item" onclick="switchTab('extract', this)">📤 Extract</div>
     </div>
 
     <script src="app.js"></script>
