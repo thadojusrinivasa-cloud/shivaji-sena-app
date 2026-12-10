@@ -8,87 +8,121 @@
 </head>
 <body>
 
-    <!-- మెయిన్ డాష్‌బోర్డ్ -->
+    <!-- ========================================== -->
+    <!-- మెయిన్ డాష్‌బోర్డ్ స్క్రీన్ -->
+    <!-- ========================================== -->
     <div class="header">
-        <div class="logo"><span class="logo-icon">🚩</span> Shivaji Sena</div>
+        <div class="logo">
+            <span class="logo-icon">🚩</span> Shivaji Sena
+        </div>
         <div class="menu-icon">☰</div>
     </div>
     
     <div class="container">
+        <!-- కనెక్ట్ బ్యానర్ -->
         <div class="connect-banner">
-            <div class="banner-text"><h2>Connect WhatsApp</h2><p>Link your number to start using app</p></div>
+            <div class="banner-text">
+                <h2>Connect WhatsApp</h2>
+                <p>Link your number to start using app</p>
+            </div>
             <button class="banner-arrow">➔</button>
         </div>
 
         <h3 class="section-title">Quick Actions & Tools</h3>
 
+        <!-- గ్రిడ్ లేఅవుట్ (బాక్సులు) -->
         <div class="grid-container">
+            
+            <!-- Add Members బాక్స్ -->
             <div class="action-card" onclick="openAddMembers()">
                 <div class="icon-box icon-green">👥</div>
                 <h4>Add Members</h4>
-                <p>Select from phone book or file</p>
+                <p>Select from phone book & add</p>
             </div>
+
+            <!-- Group Extractor బాక్స్ -->
             <div class="action-card" onclick="openExtractor()">
                 <div class="icon-box icon-blue">📤</div>
                 <h4>Group Extractor</h4>
-                <p>Extract numbers & save</p>
+                <p>Save numbers to CSV/VCF</p>
             </div>
+
+            <!-- Send Messages బాక్స్ -->
             <div class="action-card" onclick="openSendMessages()">
                 <div class="icon-box icon-purple">📩</div>
                 <h4>Send Messages</h4>
                 <p>Send bulk messages safely</p>
             </div>
+
+            <!-- Templates బాక్స్ (భవిష్యత్తు కోసం) -->
             <div class="action-card" onclick="alert('Coming soon!')">
                 <div class="icon-box icon-yellow">📝</div>
                 <h4>Templates</h4>
                 <p>Save messages & reuse</p>
             </div>
+
         </div>
     </div>
 
-    <!-- ➕ ADD MEMBERS స్క్రీన్ -->
+    <!-- ========================================== -->
+    <!-- Add Members స్క్రీన్ -->
+    <!-- ========================================== -->
     <div id="screen-add-members" class="full-screen" style="display:none;">
         <div class="screen-header">
             <button class="back-btn" onclick="goBack()">⬅</button>
             <h3>Add Members to Group</h3>
         </div>
         <div class="screen-content">
+            
             <div class="card" id="contact-upload-card">
                 <h3>Select Contacts</h3>
                 <p style="font-size:14px; color:#666; margin-bottom:15px;">Load from phone book OR upload a CSV/VCF file.</p>
+                
                 <button id="loadContactsBtn" class="btn btn-blue" style="margin-bottom:10px;">📱 Load Phone Contacts</button>
+                
                 <div style="text-align:center; margin:10px 0; color:#999;">- OR -</div>
+                
                 <input type="file" id="fileUploadInput" accept=".csv, .vcf" style="display:none;" onchange="handleFileUpload(event)">
                 <button class="btn btn-green" onclick="document.getElementById('fileUploadInput').click()">📁 Upload CSV / VCF</button>
             </div>
 
             <div class="card" id="contact-list-card" style="display:none;">
                 <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search name or number..." onkeyup="filterContacts()" />
+                
                 <div class="select-all-box">
                     <label style="font-weight:bold;"><input type="checkbox" id="selectAll" onchange="toggleAll()"> Select All</label>
                     <span id="selected-count" style="color:#FF9933; font-weight:bold;">0 Selected</span>
                 </div>
+
                 <div id="contacts-list" class="contact-list"></div>
+
                 <div style="margin-top:15px;">
                     <input type="text" id="groupNameInput" placeholder="Enter New Group Name" class="search-box" />
                     <button class="btn btn-green" onclick="createGroupFromSelected()">Create Group & Add</button>
                 </div>
             </div>
+
         </div>
     </div>
 
-    <!-- 📤 EXTRACTOR స్క్రీన్ -->
+    <!-- ========================================== -->
+    <!-- Group Extractor స్క్రీన్ -->
+    <!-- ========================================== -->
     <div id="screen-extractor" class="full-screen" style="display:none;">
         <div class="screen-header">
             <button class="back-btn" onclick="goBack()">⬅</button>
             <h3>Group Extractor</h3>
         </div>
         <div class="screen-content">
+            
             <div class="card" id="extract-group-list-card">
                 <button class="btn btn-blue" onclick="loadGroups()" style="margin-bottom:15px;">🔄 Load Groups via API</button>
+                
                 <div style="text-align:center; margin:15px 0; color:#999;">- OR -</div>
+                
                 <input type="file" id="chatExportInput" accept=".txt" style="display:none;" onchange="handleChatExport(event)">
                 <button class="btn btn-green" onclick="document.getElementById('chatExportInput').click()">📁 Upload Chat Export (.txt)</button>
+                
                 <div id="groups-list" style="margin-top:15px;">Click load to see groups...</div>
             </div>
 
@@ -97,21 +131,27 @@
                     <h3 id="selected-group-name">Contacts</h3>
                     <button onclick="goBackToGroups()" style="background:none; border:none; color:#007bff; font-weight:bold;">⬅ Back</button>
                 </div>
+
                 <div style="margin-bottom:10px; padding:10px; background:#fff3e0; border-radius:8px;">
                     <label style="font-size:13px; font-weight:bold; color:#e65100;">Add Label/Prefix (Optional):</label>
                     <input type="text" id="labelInput" placeholder="e.g. RS, Team, 01-" class="search-box" style="margin-top:5px; margin-bottom:0; border-color:#ffb74d;" />
                 </div>
+                
                 <div id="extract-contacts-list" class="contact-list"></div>
+                
                 <div class="action-buttons-grid">
                     <button class="btn btn-blue" onclick="downloadExtracted('csv')">Save as CSV</button>
                     <button class="btn btn-green" onclick="downloadExtracted('vcf')">Save as VCF</button>
                     <button class="btn" onclick="downloadExtracted('serial_vcf')" style="grid-column: span 2; background:#6f42c1;">Save with Serial No</button>
                 </div>
             </div>
+
         </div>
     </div>
 
-    <!-- 📩 SEND MESSAGES స్క్రీన్ -->
+    <!-- ========================================== -->
+    <!-- Send Messages స్క్రీన్ -->
+    <!-- ========================================== -->
     <div id="screen-send-messages" class="full-screen" style="display:none;">
         <div class="screen-header">
             <button class="back-btn" onclick="goBack()">⬅</button>
@@ -121,10 +161,13 @@
             <div class="card">
                 <h3>Compose Message</h3>
                 <textarea id="bulkMessageInput" placeholder="Type your message here..." style="width:100%; height:120px; padding:10px; border-radius:8px; border:1px solid #ddd; font-family:inherit; font-size:15px; margin-bottom:15px; outline:none; resize:none;"></textarea>
+                
                 <h3>Target Numbers</h3>
                 <p style="font-size:12px; color:#666; margin-bottom:10px;">Paste numbers separated by comma or new line</p>
                 <textarea id="bulkNumbersInput" placeholder="919876543210, 918765432109..." style="width:100%; height:100px; padding:10px; border-radius:8px; border:1px solid #ddd; font-family:inherit; font-size:15px; margin-bottom:15px; outline:none; resize:none;"></textarea>
+                
                 <button class="btn btn-green" onclick="startBulkSend()">🚀 Start Sending</button>
+                
                 <p style="text-align:center; font-size:12px; color:#dc3545; margin-top:15px;">⚠️ Messages will be sent with a random 15-30 second delay to prevent ban.</p>
             </div>
         </div>
