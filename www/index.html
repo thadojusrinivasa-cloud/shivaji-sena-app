@@ -4,22 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Shivaji Sena App</title>
+    <!-- CSS లింక్ -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Header -->
     <div class="header">
         <div class="logo"><span class="logo-icon">🚩</span> Shivaji Sena</div>
         <div class="menu-icon">☰</div>
     </div>
-
-    <!-- Main Dashboard -->
     <div class="container">
         <div class="connect-banner">
             <div class="banner-text"><h2>Connect WhatsApp</h2><p>Link your number to start using app</p></div>
             <button class="banner-arrow">➔</button>
         </div>
-
         <h3 class="section-title">Quick Actions & Tools</h3>
         <div class="grid-container">
             <div class="action-card" onclick="openAddMembers()">
@@ -44,14 +41,11 @@
             </div>
         </div>
     </div>
-
-    <!-- Add Members Screen -->
     <div id="screen-add-members" class="full-screen" style="display:none;">
         <div class="screen-header"><button class="back-btn" onclick="goBack()">⬅</button><h3>Add Members</h3></div>
         <div class="screen-content">
             <div class="card" id="contact-upload-card">
                 <h3>Select Contacts</h3>
-                <p style="font-size:14px; color:#666; margin-bottom:15px;">Load from phone book OR upload a file.</p>
                 <button id="loadContactsBtn" class="btn btn-blue" style="margin-bottom:10px;">📱 Load Phone Contacts</button>
                 <input type="file" id="fileUploadInput" accept=".csv, .vcf" style="display:none;" onchange="handleFileUpload(event)">
                 <button class="btn btn-green" onclick="document.getElementById('fileUploadInput').click()">📁 Upload CSV / VCF</button>
@@ -65,8 +59,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Extractor Screen -->
     <div id="screen-extractor" class="full-screen" style="display:none;">
         <div class="screen-header"><button class="back-btn" onclick="goBack()">⬅</button><h3>Extractor</h3></div>
         <div class="screen-content">
@@ -88,8 +80,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Send Messages Screen -->
     <div id="screen-send-messages" class="full-screen" style="display:none;">
         <div class="screen-header"><button class="back-btn" onclick="goBack()">⬅</button><h3>Send Messages</h3></div>
         <div class="screen-content">
@@ -100,7 +90,7 @@
             </div>
         </div>
     </div>
-
+    <!-- JavaScript లింక్ -->
     <script src="app.js"></script>
 </body>
 </html>
